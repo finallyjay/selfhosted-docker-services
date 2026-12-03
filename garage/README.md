@@ -66,7 +66,13 @@ rebuilt node gets a new ID and takes over the old one in the layout.
 Objects written after the latest snapshot are lost: their blocks stay
 in `GARAGE_DATA`, but no metadata points to them. Garage takes a
 snapshot every 6 h, counted from the previous one, so the time drifts
-and can fall before the nightly backups.
+and can fall before the nightly backups. To close that gap, a Dokploy
+schedule on tuckfow-home (`garage-meta-snapshot`, type Dokploy server,
+`30 1 * * *` UTC) runs `docker exec garage /garage meta snapshot` after
+the last nightly backup (01:00 UTC). Garage keeps the two newest
+snapshots, so the newest one always includes the last night. A Compose
+schedule would not work: it runs the command through `sh`, and the
+Garage image has no shell.
 
 On the new host:
 
